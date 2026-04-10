@@ -1,0 +1,205 @@
+#include <iostream>
+using namespace std;
+
+struct gemi_struct {
+    string ad;
+    int olcu;
+};
+gemi_struct gemiler[] = { {"carrier", 5},{"battleship", 4},{"submarine", 3},{"cruiser", 3},{"destroyer", 2} };
+const int sizee = 10;
+const char su = '-';
+const char gemi = 'S';
+const char vuruldu = 'x';
+const char kecdi = 'O';
+
+void taxta_baslat(char taxta[sizee][sizee]) {
+    for (int i = 0; i < sizee; i++) {
+        for (int j = 0; j < sizee; j++) {
+            taxta[i][j] = su;
+        }
+    }
+}
+
+void taxta_goster(char taxta[sizee][sizee], bool gizle) {
+    cout << "  ";
+    for (int i = 0; i < sizee; i++) {
+        cout << i << " ";
+    }
+    cout << endl;
+    for (int i = 0; i < sizee; i++) {
+        cout << char('A' + i) << " ";
+        for (int j = 0; j < sizee; j++) {
+            if (gizle && taxta[i][j] == gemi) {
+                cout << su << " ";
+            }
+            else {
+                cout << taxta[i][j] << " ";
+            }
+        }
+        cout << endl;
+    }
+}
+
+bool yerlesdirmek_olarmi(char taxta[sizee][sizee], int setir, int sutun, int olcu, bool yatay) {
+    if (yatay) {
+        if (sutun + olcu > sizee) {
+            return false;
+        }
+        for (int i = 0; i < olcu; i++) {
+            if (taxta[setir][sutun + i] != su) {
+                return false;
+            }
+        }
+    }
+    else {
+        if (setir + olcu > sizee) {
+            return false;
+        }
+        for (int i = 0; i < olcu; i++) {
+            if (taxta[setir + i][sutun] != su) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+void gemi_yerlesdir(char taxta[sizee][sizee], int setir, int sutun, int olcu, bool yatay) {
+    if (yatay) {
+        for (int i = 0; i < olcu; i++) {
+            taxta[setir][sutun + i] = gemi;
+        }
+    }
+    else {
+        for (int i = 0; i < olcu; i++) {
+            taxta[setir + i][sutun] = gemi;
+        }
+    }
+}
+
+void gemileri_random_qoy(char taxta[sizee][sizee]) {
+    for (int i = 0; i < 5; i++) {
+        bool qoyuldu = false;
+        while (!qoyuldu) {
+            int setir = rand() % sizee;
+            int sutun = rand() % sizee;
+            bool yatay = rand() % 2;
+            if (yerlesdirmek_olarmi(taxta, setir, sutun, gemiler[i].olcu, yatay)) {
+                gemi_yerlesdir(taxta, setir, sutun, gemiler[i].olcu, yatay);
+                qoyuldu = true;
+            }
+        }
+    }
+}
+
+bool input_oxu(string input, int& setir, int& sutun) {
+    if (input[0] == '\0' || input[1] == '\0') {
+        return false;
+    }
+
+    char herf = input[0];
+    char reqem = input[1];
+    if (herf >= 'a' && herf <= 'z') {
+        herf = herf - 32;
+    }
+    if (herf < 'A' || herf >= 'A' + sizee) {
+        return false;
+    }
+    if (reqem < '0' || reqem >= '0' + sizee) {
+        return false;
+    }
+    setir = herf - 'A';
+    sutun = reqem - '0';
+    return true;
+}
+
+bool atis(char dusmen[sizee][sizee], char hedef[sizee][sizee], int setir, int sutun) {
+    if (hedef[setir][sutun] == vuruldu || hedef[setir][sutun] == kecdi) {
+        cout << "Bu kordinati vurmusan" << endl;
+        return false;
+    }
+    if (dusmen[setir][sutun] == gemi) {
+        cout << "Vurdun" << endl;
+        dusmen[setir][sutun] = vuruldu;
+        hedef[setir][sutun] = vuruldu;
+    }
+    else {
+        cout << "Vurulmadi" << endl;
+        hedef[setir][sutun] = kecdi;
+    }
+    return true;
+}
+
+bool qazandi_yoxla(char taxta[sizee][sizee]) {
+    for (int i = 0; i < sizee; i++) {
+        for (int j = 0; j < sizee; j++) {
+            if (taxta[i][j] == gemi) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+void ai_hareket(char taxta[sizee][sizee]) {
+    int setir;
+    int sutun;
+    do {
+        setir = rand() % sizee;
+        sutun = rand() % sizee;
+    } while (taxta[setir][sutun] == vuruldu || taxta[setir][sutun] == kecdi);
+    cout << "Player2 secimi: " << char('A' + setir) << sutun << endl;
+    if (taxta[setir][sutun] == gemi) {
+        cout << "Player2 vurdu" << endl;
+        taxta[setir][sutun] = vuruldu;
+    }
+    else {
+        taxta[setir][sutun] = kecdi;
+    }
+}
+
+
+int main() {
+    srand(time(0));
+    char player_taxta[sizee][sizee];
+    char dusmen_taxta[sizee][sizee];
+    char hedef_taxta[sizee][sizee];
+    taxta_baslat(player_taxta);
+    taxta_baslat(dusmen_taxta);
+    taxta_baslat(hedef_taxta);
+    gemileri_random_qoy(player_taxta);
+    gemileri_random_qoy(dusmen_taxta);
+    while (true) {
+        cout << endl;
+        cout << "---- Player1 Gemisi ----";
+        cout << endl;
+        taxta_goster(player_taxta, false);
+        cout << endl;
+        cout << "============================================================";
+        cout << endl;
+        cout << endl;
+        cout << "---- Player2 Gemisi ----";
+        cout << endl;
+        taxta_goster(hedef_taxta, true);
+        cout << endl;
+        string input;
+        cout << "Player1 Kordinat daxil et: ";
+        cin >> input;
+        int setir, sutun;
+        if (!input_oxu(input, setir, sutun)) {
+            cout << "Duzgun Kordinat daxil et" << endl;
+            continue;
+        }
+        if (!atis(dusmen_taxta, hedef_taxta, setir, sutun))
+            continue;
+        if (qazandi_yoxla(dusmen_taxta)) {
+            cout << "Player1 qazandi" << endl;
+            break;
+        }
+        ai_hareket(player_taxta);
+        if (qazandi_yoxla(player_taxta)) {
+            cout << "Player2 qazandi" << endl;
+            break;
+        }
+    }
+}
